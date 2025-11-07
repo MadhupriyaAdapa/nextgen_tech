@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Contact — NextGen Tech</title>
+  <meta name="description" content="Contact NextGen Tech — send your project brief and we'll get back to you." />
+  <link rel="icon" href="favicon.ico" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg:#f6f8fb;
+      --brand:#0a74da;
+      --muted:#6b7280;
+      --card:#fff;
+      --radius:12px;
+      --container:900px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:'Poppins',system-ui,Arial;background:var(--bg);color:#072240}
+    header{background:linear-gradient(90deg,var(--brand),#64b5f6);color:white;padding:20px 16px}
+    .wrap{max-width:var(--container);margin:0 auto;padding:0 16px;display:flex;justify-content:space-between;align-items:center}
+    a.logo{color:white;font-weight:700;text-decoration:none}
+    a.back{background:rgba(255,255,255,0.12);padding:8px 12px;border-radius:10px;color:white;text-decoration:none}
+    main{max-width:var(--container);margin:26px auto;padding:0 16px}
+    .card{background:var(--card);padding:20px;border-radius:12px;box-shadow:0 12px 30px rgba(6,41,88,0.06)}
+    h2{margin:0 0 8px}
+    p.muted{color:var(--muted);margin:0 0 16px}
+    form{display:grid;gap:12px}
+    label{font-size:0.9rem;color:#0b2340}
+    input,textarea,select{width:100%;padding:12px;border-radius:10px;border:1px solid #e7edf6;font-size:0.95rem;background:transparent}
+    textarea{min-height:140px;resize:vertical}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .actions{display:flex;gap:10px;align-items:center;margin-top:8px}
+    .btn{display:inline-block;padding:10px 14px;border-radius:999px;border:0;background:var(--brand);color:white;font-weight:700;cursor:pointer;text-decoration:none}
+    .btn.secondary{background:#fff;color:var(--brand);border:1px solid rgba(10,116,218,0.08)}
+    .muted-small{color:var(--muted);font-size:0.9rem}
+    aside{margin-top:12px;color:var(--muted)}
+    footer{margin-top:26px;text-align:center;color:#fff;padding:18px;background:linear-gradient(90deg,var(--brand),#64b5f6)}
+    @media (max-width:720px){.row{grid-template-columns:1fr}.wrap{flex-direction:column;gap:12px}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <a class="logo" href="index.html">← NextGen Tech</a>
+      <a class="back" href="index.html" aria-label="Back to homepage">Back to home</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="card" role="region" aria-labelledby="contact-title">
+      <h2 id="contact-title">Contact Me</h2>
+      <p class="muted">Share your project details below. This demo saves to localStorage until you replace the placeholder with your Formspree URL.</p>
+
+      <!-- NOTE: replace the placeholder URL in the JS variable `formspreeUrl` with your real Formspree endpoint when ready -->
+      <form id="contactForm" novalidate>
+        <div class="row">
+          <div>
+            <label for="name">Full name *</label>
+            <input id="name" name="name" required placeholder="e.g. Priya Rao" />
+          </div>
+          <div>
+            <label for="phone">Phone *</label>
+            <input id="phone" name="phone" type="tel" placeholder="+91 98xxxxxxx" pattern="[\d+\s\-()]{7,}" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="email">Email *</label>
+            <input id="email" name="email" type="email" required placeholder="you@company.com" />
+          </div>
+          <div>
+            <label for="service">Interested in</label>
+            <select id="service" name="service">
+              <option value="ai">AI Solutions</option>
+              <option value="app">App Development</option>
+              <option value="cloud">Cloud Integration</option>
+              <option value="web">Web Development</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="details">Project details / message</label>
+          <textarea id="details" name="details" placeholder="Tell us about your timeline, budget and goals..."></textarea>
+        </div>
+
+        <div class="actions">
+          <button class="btn" type="submit" id="submitBtn">Submit</button>
+          <button type="button" id="clearBtn" class="btn secondary">Clear saved</button>
+          <span id="status" class="muted-small" aria-live="polite" style="margin-left:8px"></span>
+        </div>
+      </form>
+
+      <aside>
+        <h4 style="margin:12px 0 6px">Saved submissions (demo)</h4>
+        <ul id="subs" style="padding-left:18px;margin:0;color:var(--muted)"></ul>
+      </aside>
+    </div>
+  </main>
+
+  <footer>© 2025 NextGen Tech — Bangalore, India</footer>
+
+<script>
+  // ---------- Configuration ----------
+  // Replace this placeholder with your Formspree URL when ready, e.g.:
+  // const formspreeUrl = 'https://formspree.io/f/yourformid';
+  const formspreeUrl = 'https://example.com/form'; // placeholder for now
+
+  // ---------- DOM ----------
+  const form = document.getElementById('contactForm');
+  const subsList = document.getElementById('subs');
+  const status = document.getElementById('status');
+  const submitBtn = document.getElementById('submitBtn');
+  const clearBtn = document.getElementById('clearBtn');
+
+  function render(){
+    const saved = JSON.parse(localStorage.getItem('ngt_subs') || '[]');
+    subsList.innerHTML = saved.length ? saved.map(s => `<li><strong>${escapeHtml(s.name)}</strong> — ${escapeHtml(s.service || '—')}<div style="font-size:0.9rem;color:#6b7280">${escapeHtml(s.email||'')} ${s.phone? '• ' + escapeHtml(s.phone):''}</div></li>`).join('') : '<li style="color:#6b7280">No submissions yet.</li>';
+  }
+
+  form.addEventListener('submit', async (e)=>{
+    e.preventDefault();
+    if(!form.reportValidity()) return;
+
+    // collect form data
+    const data = {
+      name: form.name.value.trim(),
+      phone: form.phone.value.trim(),
+      email: form.email.value.trim(),
+      service: form.service.value,
+      details: form.details.value.trim()
+    };
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Sending...';
+
+    // If formspreeUrl is still the placeholder, save locally and show a message
+    if(formspreeUrl.includes('example.com')){
+      // save to localStorage as demo
+      const saved = JSON.parse(localStorage.getItem('ngt_subs') || '[]');
+      saved.unshift({ id: Date.now(), ...data });
+      localStorage.setItem('ngt_subs', JSON.stringify(saved));
+      setTimeout(()=>{
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Submit';
+        form.reset();
+        status.textContent = 'Saved locally (replace placeholder with Formspree URL to enable email).';
+        render();
+        setTimeout(()=> status.textContent = '', 3600);
+      }, 400);
+      return;
+    }
+
+    // Otherwise, send to Formspree endpoint (or any other endpoint)
+    try {
+      const payload = new FormData();
+      Object.keys(data).forEach(k => payload.append(k, data[k]));
+      const res = await fetch(formspreeUrl, { method: 'POST', body: payload, mode: 'cors' });
+      if(res.ok){
+        // success
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Submit';
+        status.textContent = 'Message sent — thank you!';
+        form.reset();
+      } else {
+        // fallback: save locally and inform user
+        const saved = JSON.parse(localStorage.getItem('ngt_subs') || '[]');
+        saved.unshift({ id: Date.now(), ...data });
+        localStorage.setItem('ngt_subs', JSON.stringify(saved));
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Submit';
+        status.textContent = 'Could not reach server — saved locally.';
+      }
+    } catch(err){
+      const saved = JSON.parse(localStorage.getItem('ngt_subs') || '[]');
+      saved.unshift({ id: Date.now(), ...data });
+      localStorage.setItem('ngt_subs', JSON.stringify(saved));
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Submit';
+      status.textContent = 'Network error — saved locally.';
+    }
+    setTimeout(()=> status.textContent = '', 3000);
+  });
+
+  clearBtn.addEventListener('click', ()=>{
+    if(confirm('Clear saved submissions from this browser?')) {
+      localStorage.removeItem('ngt_subs');
+      render();
+      status.textContent = 'Saved submissions cleared';
+      setTimeout(()=> status.textContent = '', 2000);
+    }
+  });
+
+  function escapeHtml(str){ if(!str) return ''; return str.replace(/[&<>"']/g, (m)=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+
+  render();
+</script>
+</body>
+</html>
